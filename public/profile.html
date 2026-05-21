@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitLife — Личный кабинет</title>
+<link rel="stylesheet" href="/bootstrap.min.css">
+<style>
+  body{background:#f0f2f5;}
+  .profile-header{background:linear-gradient(135deg,#054d2f,#0f9b58);border-radius:16px;color:#fff;padding:2rem;}
+  .avatar{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:2.5rem;border:3px solid rgba(255,255,255,.4);}
+  .card{border:none;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+</style>
+</head>
+<body class="p-4">
+<div class="container" style="max-width:700px">
+  <div id="authStatusBar" class="alert alert-warning d-none mb-3">
+    Вы не авторизованы. <a href="/login.html">Войдите в систему</a>
+  </div>
+
+  <div class="profile-header mb-4 d-flex align-items-center gap-3">
+    <div class="avatar">👤</div>
+    <div>
+      <h4 class="fw-bold mb-1" id="profileName">Загрузка...</h4>
+      <p class="mb-0 text-white-50" id="profileRole">—</p>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body p-4">
+      <h5 class="fw-bold mb-3 text-success">📋 Мои данные</h5>
+      <table class="table table-borderless mb-0">
+        <tbody>
+          <tr><td class="text-muted">ФИО</td><td class="fw-semibold" id="pFio">—</td></tr>
+          <tr><td class="text-muted">Email</td><td id="pEmail">—</td></tr>
+          <tr><td class="text-muted">Роль</td><td id="pRoleLabel">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a href="/" class="btn btn-outline-secondary rounded-pill">← Главная</a>
+    <button class="btn btn-success rounded-pill" onclick="logout()">Выйти из системы</button>
+    <a href="/admin.html" class="btn rounded-pill text-white" style="background:#054d2f" id="adminLink" style="display:none">🔐 Админ-панель</a>
+  </div>
+</div>
+<script>
+async function loadProfile() {
+  try {
+    const res = await fetch('/api/me');
+    if (!res.ok) { document.getElementById('authStatusBar').classList.remove('d-none'); return; }
+    const u = await res.json();
+    document.getElementById('profileName').textContent = u.first_name + ' ' + u.last_name;
+    document.getElementById('profileRole').textContent = u.role_name || u.role;
+    document.getElementById('pFio').textContent = `${u.last_name} ${u.first_name} ${u.middle_name || ''}`;
+    document.getElementById('pEmail').textContent = u.email;
+    document.getElementById('pRoleLabel').textContent = u.role_name || u.role;
+    if (u.role === 'admin') document.getElementById('adminLink').style.display = 'inline-block';
+  } catch(e) { document.getElementById('authStatusBar').classList.remove('d-none'); }
+}
+async function logout() {
+  await fetch('/api/logout', {method:'POST'});
+  window.location.href = '/';
+}
+loadProfile();
+</script>
+</body>
+</html>

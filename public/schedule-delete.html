@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitLife — Удалить тренировку</title>
+<link rel="stylesheet" href="/bootstrap.min.css">
+<style>body{background:#f0f2f5;} .card{border:none;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);}</style>
+</head>
+<body class="p-4">
+<div class="container" style="max-width:500px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/schedule.html" class="btn btn-outline-secondary btn-sm rounded-pill">← Назад</a>
+    <h4 class="fw-bold mb-0 text-danger">🗑 Удалить тренировку</h4>
+  </div>
+  <div class="card border-danger">
+    <div class="card-body p-4 text-center">
+      <div style="font-size:3rem" class="mb-3">⚠️</div>
+      <h5 class="fw-bold mb-2">Подтвердите удаление</h5>
+      <p class="text-muted mb-1">Тренировка: <strong id="trainingName">...</strong></p>
+      <p class="text-muted small mb-4">Это действие необратимо.</p>
+      <div class="d-flex gap-2 justify-content-center">
+        <a href="/schedule.html" class="btn btn-outline-secondary rounded-pill px-4">Отмена</a>
+        <button class="btn btn-danger rounded-pill px-4 fw-semibold" onclick="deleteTraining()">Да, удалить</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const id = new URLSearchParams(window.location.search).get('id');
+async function loadName() {
+  const res = await fetch(`/api/schedule/${id}`);
+  const r = await res.json();
+  document.getElementById('trainingName').textContent = r.name;
+}
+async function deleteTraining() {
+  if (!confirm('Вы уверены?')) return;
+  const res = await fetch(`/api/schedule/${id}`, {method:'DELETE'});
+  if (res.ok) window.location.href = '/schedule.html';
+}
+loadName();
+</script>
+</body>
+</html>

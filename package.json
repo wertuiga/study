@@ -1,0 +1,20 @@
+{
+  "name": "fitlife-server",
+  "version": "1.0.0",
+  "description": "FitLife — Node.js + Express + PostgreSQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "docx": "^9.6.1",
+    "dotenv": "^16.6.1",
+    "exceljs": "^4.4.0",
+    "express": "^4.22.2",
+    "express-session": "^1.19.0",
+    "image-size": "^2.0.2",
+    "pg": "^8.21.0"
+  }
+}

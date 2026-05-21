@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitLife — Вход в систему</title>
+<link rel="stylesheet" href="/bootstrap.min.css">
+<style>
+  body{background:linear-gradient(135deg,#054d2f,#0f9b58);min-height:100vh;display:flex;align-items:center;}
+  .card{border:none;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.25);}
+  .card-header{background:linear-gradient(135deg,#054d2f,#0f9b58);border-radius:16px 16px 0 0;}
+  .btn-login{background:#0f9b58;border:none;} .btn-login:hover{background:#054d2f;}
+  .form-control:focus{border-color:#0f9b58;box-shadow:0 0 0 .2rem rgba(15,155,88,.25);}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-header text-white text-center py-4">
+          <h4 class="mb-0 fw-bold">💪 FitLife — Вход</h4>
+          <small class="text-white-50">Введите данные для входа в систему</small>
+        </div>
+        <div class="card-body p-4">
+          <div id="authStatus" class="alert d-none"></div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" class="form-control" id="email" placeholder="admin@fitlife.ru">
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Пароль</label>
+            <input type="password" class="form-control" id="password" placeholder="Введите пароль">
+          </div>
+          <button class="btn btn-login text-white w-100 fw-semibold py-2" onclick="login()">Войти в систему</button>
+          <hr>
+          <p class="text-center text-muted small mb-0">
+            <a href="/" class="text-success">← Вернуться на главную</a>
+          </p>
+        </div>
+      </div>
+      <p class="text-center text-white-50 mt-3 small">
+        Тестовые данные: admin@fitlife.ru / admin123
+      </p>
+    </div>
+  </div>
+</div>
+<script>
+async function login() {
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const st = document.getElementById('authStatus');
+  st.className = 'alert d-none';
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    if (res.ok) {
+      st.className = 'alert alert-success';
+      st.textContent = `Добро пожаловать, ${data.name}! Переход...`;
+      setTimeout(() => window.location.href = data.role === 'admin' ? '/admin.html' : '/profile.html', 1000);
+    } else {
+      st.className = 'alert alert-danger';
+      st.textContent = data.error || 'Ошибка входа';
+    }
+  } catch(e) {
+    st.className = 'alert alert-danger';
+    st.textContent = 'Ошибка соединения с сервером';
+  }
+}
+document.addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+</script>
+</body>
+</html>

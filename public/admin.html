@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitLife — Админ-панель</title>
+<link rel="stylesheet" href="/bootstrap.min.css">
+<style>
+  body{background:#f0f2f5;}
+  .card{border:none;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+  .admin-card{transition:transform .2s;cursor:pointer;}
+  .admin-card:hover{transform:translateY(-4px);}
+</style>
+</head>
+<body class="p-4">
+<div class="container">
+  <div id="accessDenied" class="d-none">
+    <div class="alert alert-danger text-center p-5 rounded-4">
+      <div style="font-size:3rem">🔒</div>
+      <h4 class="fw-bold mt-2">Доступ запрещён</h4>
+      <p class="text-muted">Эта страница доступна только администраторам.</p>
+      <a href="/login.html" class="btn btn-danger rounded-pill px-4">Войти как администратор</a>
+    </div>
+  </div>
+
+  <div id="adminContent" class="d-none">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-0">🔐 Панель администратора</h2>
+        <p class="text-muted mb-0">Управление данными сайта FitLife</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/" class="btn btn-outline-secondary btn-sm rounded-pill">← Сайт</a>
+        <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="logout()">Выйти</button>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="card admin-card text-center p-4" onclick="location.href='/schedule.html'">
+          <div style="font-size:2.5rem" class="mb-2">📅</div>
+          <h5 class="fw-bold">Расписание</h5>
+          <p class="text-muted small mb-0">Добавление, редактирование, удаление тренировок</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card admin-card text-center p-4" onclick="location.href='/admin-export.html'">
+          <div style="font-size:2.5rem" class="mb-2">📊</div>
+          <h5 class="fw-bold">Экспорт в Excel</h5>
+          <p class="text-muted small mb-0">Выгрузка расписания в Excel-файл</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card admin-card text-center p-4" onclick="location.href='/profile.html'">
+          <div style="font-size:2.5rem" class="mb-2">👤</div>
+          <h5 class="fw-bold">Мой профиль</h5>
+          <p class="text-muted small mb-0">Данные учётной записи администратора</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">📋 Последние тренировки</h5>
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark"><tr><th>#</th><th>Тренировка</th><th>Инструктор</th><th>День</th><th>Время</th><th>Уровень</th><th>Действия</th></tr></thead>
+          <tbody id="adminTableBody"><tr><td colspan="7" class="text-center text-muted py-3">Загрузка...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function checkAdmin() {
+  try {
+    const res = await fetch('/api/me');
+    if (!res.ok) throw new Error();
+    const u = await res.json();
+    if (u.role !== 'admin') throw new Error();
+    document.getElementById('adminContent').classList.remove('d-none');
+    loadTable();
+  } catch(e) {
+    document.getElementById('accessDenied').classList.remove('d-none');
+  }
+}
+
+async function loadTable() {
+  const res = await fetch('/api/schedule?limit=8&page=1');
+  const data = await res.json();
+  const lvl = {'Начинающий':'success','Средний':'primary','Продвинутый':'danger'};
+  document.getElementById('adminTableBody').innerHTML = data.rows.map((r,i) => `
+    <tr>
+      <td>${i+1}</td><td class="fw-semibold">${r.name}</td><td>${r.instructor}</td>
+      <td>${r.day_of_week}</td><td>${r.time_start}</td>
+      <td><span class="badge bg-${lvl[r.level]||'secondary'}">${r.level}</span></td>
+      <td>
+        <a href="/schedule-edit.html?id=${r.id}" class="btn btn-warning btn-sm rounded-pill me-1">✏️</a>
+        <a href="/schedule-delete.html?id=${r.id}" class="btn btn-danger btn-sm rounded-pill">🗑</a>
+      </td>
+    </tr>`).join('');
+}
+
+async function logout() {
+  await fetch('/api/logout', {method:'POST'});
+  window.location.href = '/';
+}
+
+checkAdmin();
+</script>
+</body>
+</html>

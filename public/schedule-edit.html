@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitLife — Редактировать тренировку</title>
+<link rel="stylesheet" href="/bootstrap.min.css">
+<style>
+  body{background:#f0f2f5;}
+  .card{border:none;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+  .form-control:focus,.form-select:focus{border-color:#0f9b58;box-shadow:0 0 0 .2rem rgba(15,155,88,.2);}
+</style>
+</head>
+<body class="p-4">
+<div class="container" style="max-width:600px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/schedule.html" class="btn btn-outline-secondary btn-sm rounded-pill">← Назад</a>
+    <h4 class="fw-bold mb-0">✏️ Редактировать тренировку</h4>
+  </div>
+  <div id="msg" class="alert d-none"></div>
+  <div class="card">
+    <div class="card-body p-4">
+      <div class="mb-3"><label class="form-label fw-semibold">Название *</label>
+        <input type="text" class="form-control" id="name"></div>
+      <div class="mb-3"><label class="form-label fw-semibold">Инструктор *</label>
+        <input type="text" class="form-control" id="instructor"></div>
+      <div class="row g-3 mb-3">
+        <div class="col-6"><label class="form-label fw-semibold">День</label>
+          <select class="form-select" id="day">
+            <option>Понедельник</option><option>Вторник</option><option>Среда</option>
+            <option>Четверг</option><option>Пятница</option><option>Суббота</option><option>Воскресенье</option>
+          </select></div>
+        <div class="col-6"><label class="form-label fw-semibold">Время</label>
+          <input type="time" class="form-control" id="time"></div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-6"><label class="form-label fw-semibold">Зал</label>
+          <select class="form-select" id="hall">
+            <option>Зал №1</option><option>Зал №2</option><option>Тренажёрный</option>
+            <option>Ринг</option><option>Бассейн</option>
+          </select></div>
+        <div class="col-6"><label class="form-label fw-semibold">Уровень</label>
+          <select class="form-select" id="level">
+            <option>Начинающий</option><option>Средний</option><option>Продвинутый</option>
+          </select></div>
+      </div>
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="/schedule.html" class="btn btn-outline-secondary rounded-pill px-4">Отмена</a>
+        <button class="btn btn-warning rounded-pill px-4 fw-semibold" onclick="saveEdit()">Сохранить изменения</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const id = new URLSearchParams(window.location.search).get('id');
+
+async function loadData() {
+  const res = await fetch(`/api/schedule/${id}`);
+  const r = await res.json();
+  document.getElementById('name').value = r.name;
+  document.getElementById('instructor').value = r.instructor;
+  document.getElementById('day').value = r.day_of_week;
+  document.getElementById('time').value = r.time_start;
+  document.getElementById('hall').value = r.hall;
+  document.getElementById('level').value = r.level;
+}
+
+async function saveEdit() {
+  const body = {
+    name: document.getElementById('name').value,
+    instructor: document.getElementById('instructor').value,
+    day_of_week: document.getElementById('day').value,
+    time_start: document.getElementById('time').value,
+    hall: document.getElementById('hall').value,
+    level: document.getElementById('level').value
+  };
+  const msg = document.getElementById('msg');
+  const res = await fetch(`/api/schedule/${id}`, {
+    method: 'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  if (res.ok) {
+    msg.className = 'alert alert-success';
+    msg.textContent = 'Изменения сохранены!';
+    setTimeout(() => window.location.href = '/schedule.html', 1000);
+  } else {
+    msg.className = 'alert alert-danger';
+    msg.textContent = 'Ошибка сохранения';
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>

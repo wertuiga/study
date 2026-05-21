@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitLife — Расписание тренировок</title>
+<link rel="stylesheet" href="/bootstrap.min.css">
+<style>
+  body{background:#f0f2f5;}
+  .card{border:none;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+  .badge-level-begin{background:#198754;} .badge-level-mid{background:#0d6efd;} .badge-level-adv{background:#dc3545;}
+  .search-bar input:focus{border-color:#0f9b58;box-shadow:0 0 0 .2rem rgba(15,155,88,.2);}
+  .admin-btns{display:none;}
+</style>
+</head>
+<body class="p-4">
+<div class="container-xl">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-0">📅 Расписание тренировок</h2>
+      <p class="text-muted mb-0">Все доступные тренировки FitLife</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <a href="/" class="btn btn-outline-secondary btn-sm rounded-pill">← Главная</a>
+      <a href="/schedule-add.html" class="btn btn-success btn-sm rounded-pill admin-btns">+ Добавить</a>
+    </div>
+  </div>
+
+  <!-- Поиск и фильтрация -->
+  <div class="card mb-4 p-3">
+    <div class="row g-2">
+      <div class="col-md-5">
+        <input type="text" class="form-control" id="searchInput" placeholder="🔍 Поиск по названию тренировки...">
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" id="filterLevel">
+          <option value="">Все уровни</option>
+          <option value="Начинающий">Начинающий</option>
+          <option value="Средний">Средний</option>
+          <option value="Продвинутый">Продвинутый</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-success w-100" onclick="loadSchedule()">Найти</button>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-outline-secondary w-100" onclick="clearSearch()">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Таблица -->
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th><th>Тренировка</th><th>Инструктор</th><th>День</th>
+              <th>Время</th><th>Зал</th><th>Уровень</th>
+              <th class="admin-btns">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody">
+            <tr><td colspan="8" class="text-center py-4 text-muted">Загрузка...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Пагинация -->
+  <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+    <div class="text-muted small" id="paginInfo"></div>
+    <nav><ul class="pagination pagination-sm mb-0" id="pagination"></ul></nav>
+  </div>
+</div>
+
+<script>
+let currentPage = 1;
+const limit = 5;
+let isAdmin = false;
+
+async function checkAuth() {
+  try {
+    const r = await fetch('/api/me');
+    if (r.ok) {
+      const u = await r.json();
+      isAdmin = u.role === 'admin';
+      if (isAdmin) document.querySelectorAll('.admin-btns').forEach(el => el.style.display = 'inline-block');
+    }
+  } catch(e) {}
+}
+
+async function loadSchedule(page = 1) {
+  currentPage = page;
+  const search = document.getElementById('searchInput').value;
+  const level = document.getElementById('filterLevel').value;
+  const params = new URLSearchParams({page, limit, search, level});
+  try {
+    const res = await fetch(`/api/schedule?${params}`);
+    const data = await res.json();
+    renderTable(data.rows);
+    renderPagination(data.total, page);
+    document.getElementById('paginInfo').textContent = `Показано ${data.rows.length} из ${data.total} записей`;
+  } catch(e) {
+    document.getElementById('scheduleBody').innerHTML = '<tr><td colspan="8" class="text-center text-danger">Ошибка загрузки данных</td></tr>';
+  }
+}
+
+function renderTable(rows) {
+  const tbody = document.getElementById('scheduleBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Ничего не найдено</td></tr>';
+    return;
+  }
+  const levelColors = {'Начинающий':'success','Средний':'primary','Продвинутый':'danger'};
+  tbody.innerHTML = rows.map((r,i) => `
+    <tr>
+      <td>${(currentPage-1)*limit + i+1}</td>
+      <td class="fw-semibold">${r.name}</td>
+      <td>${r.instructor}</td>
+      <td>${r.day_of_week}</td>
+      <td>${r.time_start}</td>
+      <td>${r.hall}</td>
+      <td><span class="badge bg-${levelColors[r.level]||'secondary'}">${r.level}</span></td>
+      <td class="admin-btns" style="display:${isAdmin?'table-cell':'none'}">
+        <a href="/schedule-edit.html?id=${r.id}" class="btn btn-warning btn-sm rounded-pill me-1">✏️</a>
+        <a href="/schedule-delete.html?id=${r.id}" class="btn btn-danger btn-sm rounded-pill">🗑</a>
+      </td>
+    </tr>`).join('');
+}
+
+function renderPagination(total, page) {
+  const totalPages = Math.ceil(total / limit);
+  const ul = document.getElementById('pagination');
+  let html = `<li class="page-item ${page===1?'disabled':''}"><a class="page-link" href="#" onclick="loadSchedule(${page-1})">«</a></li>`;
+  for (let i=1; i<=totalPages; i++) {
+    html += `<li class="page-item ${i===page?'active':''}"><a class="page-link" href="#" onclick="loadSchedule(${i})">${i}</a></li>`;
+  }
+  html += `<li class="page-item ${page===totalPages?'disabled':''}"><a class="page-link" href="#" onclick="loadSchedule(${page+1})">»</a></li>`;
+  ul.innerHTML = html;
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterLevel').value = '';
+  loadSchedule(1);
+}
+
+checkAuth().then(() => loadSchedule());
+document.getElementById('searchInput').addEventListener('keydown', e => { if(e.key==='Enter') loadSchedule(1); });
+</script>
+</body>
+</html>

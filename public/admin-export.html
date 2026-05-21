@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitLife — Экспорт данных</title>
+<link rel="stylesheet" href="/bootstrap.min.css">
+<style>body{background:#f0f2f5;} .card{border:none;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);}</style>
+</head>
+<body class="p-4">
+<div class="container" style="max-width:600px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/admin.html" class="btn btn-outline-secondary btn-sm rounded-pill">← Назад</a>
+    <h4 class="fw-bold mb-0">📊 Экспорт в Excel</h4>
+  </div>
+  <div class="card">
+    <div class="card-body p-4">
+      <div class="mb-4">
+        <h6 class="fw-semibold">Экспорт всего расписания</h6>
+        <p class="text-muted small">Выгрузить все тренировки в Excel-файл</p>
+        <a href="/api/export/schedule" class="btn btn-success rounded-pill px-4">⬇️ Скачать Excel (все записи)</a>
+      </div>
+      <hr>
+      <div class="mb-3">
+        <h6 class="fw-semibold">Экспорт с фильтрацией по уровню</h6>
+        <div class="row g-2">
+          <div class="col-8">
+            <select class="form-select" id="expLevel">
+              <option value="">Все уровни</option>
+              <option value="Начинающий">Начинающий</option>
+              <option value="Средний">Средний</option>
+              <option value="Продвинутый">Продвинутый</option>
+            </select>
+          </div>
+          <div class="col-4">
+            <button class="btn btn-primary w-100 rounded-pill" onclick="exportFiltered()">Скачать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function exportFiltered() {
+  const level = document.getElementById('expLevel').value;
+  window.location.href = `/api/export/schedule?level=${encodeURIComponent(level)}`;
+}
+</script>
+</body>
+</html>
